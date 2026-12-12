@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand Prix Matematika - Kelas 3</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --asphalt: #2b2d42;
+  --asphalt-dark: #1a1b2e;
+  --red: #ef233c;
+  --yellow: #ffd60a;
+  --green: #06d6a0;
+  --blue: #118ab2;
+  --orange: #ff6b35;
+  --white: #ffffff;
+  --cream: #fff8e7;
+}
+
+body {
+  font-family: 'Trebuchet MS', 'Segoe UI', Tahoma, sans-serif;
+  background: linear-gradient(135deg, #1a1b2e 0%, #2b2d42 50%, #1a1b2e 100%);
+  min-height: 100vh;
+  color: var(--white);
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* dekorasi bendera kotak di latar */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.03) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.03) 75%);
+  background-size: 40px 40px;
+  background-position: 0 0, 0 20px, 20px -20px, -20px 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== HUD (skor kanan atas) ===== */
+.hud {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 100;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.hud-card {
+  background: linear-gradient(135deg, #ffd60a, #ff9500);
+  color: #1a1b2e;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 3px solid #fff;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 8px 20px rgba(0,0,0,0.4);
+  text-align: center;
+  min-width: 80px;
+}
+.hud-card .label {
+  font-size: 0.62rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+  opacity: 0.8;
+}
+.hud-card .value {
+  font-size: 1.4rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.hud-card.score { background: linear-gradient(135deg, #06d6a0, #02a878); color:#fff; }
+.hud-card.q { background: linear-gradient(135deg, #ef233c, #b51d2f); color:#fff; }
+
+/* ===== Layar / screen ===== */
+.screen {
+  display: none;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 70px 14px 30px;
+  position: relative;
+  z-index: 1;
+  animation: fadeIn .4s ease;
+}
+.screen.active { display: block; }
+@keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
+
+/* ===== Layar Identitas ===== */
+.title-banner {
+  text-align: center;
+  background: linear-gradient(135deg, #ef233c, #ff6b35);
+  border: 5px solid #fff;
+  border-radius: 22px;
+  padding: 18px 16px;
+  box-shadow: 0 8px 0 #8b1414, 0 12px 24px rgba(0,0,0,0.4);
+  margin-bottom: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.title-banner::after {
+  content: "🏁";
+  position: absolute;
+  top: 6px; left: 10px;
+  font-size: 1.6rem;
+  animation: wave 1.5s ease-in-out infinite;
+}
+.title-banner::before {
+  content: "🏁";
+  position: absolute;
+  top: 6px; right: 10px;
+  font-size: 1.6rem;
+  animation: wave 1.5s ease-in-out infinite reverse;
+}
+@keyframes wave { 0%,100%{transform:rotate(-10deg);} 50%{transform:rotate(10deg);} }
+.title-banner h1 {
+  font-size: clamp(1.5rem, 5vw, 2.3rem);
+  color: #fff;
+  text-shadow: 3px 3px 0 #8b1414;
+  letter-spacing: 1px;
+}
+.title-banner p {
+  color: #fff8e7;
+  font-size: clamp(0.85rem, 3vw, 1rem);
+  margin-top: 4px;
+  font-weight: bold;
+}
+
+.mascot {
+  text-align: center;
+  font-size: 4rem;
+  margin: 6px 0 14px;
+  animation: bump 1.2s ease-in-out infinite;
+}
+@keyframes bump { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+
+.identity-card {
+  background: var(--cream);
+  color: #1a1b2e;
+  border: 5px solid #fff;
+  border-radius: 20px;
+  padding: 20px 18px;
+  box-shadow: 0 8px 0 #c9a227, 0 12px 24px rgba(0,0,0,0.4);
+}
+.identity-card h2 {
+  color: #ef233c;
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 14px;
+  text-shadow: 1px 1px 0 #ffd60a;
+}
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 6px;
+  color: #2b2d42;
+  font-size: 0.95rem;
+}
+.field input, .field select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 3px solid #2b2d42;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-family: inherit;
+  background: #fff;
+  color: #1a1b2e;
+}
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: #ef233c;
+  box-shadow: 0 0 0 4px rgba(239,35,60,0.2);
+}
+.rules {
+  background: #fff3d6;
+  border-left: 6px solid #ff9500;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 14px 0;
+  font-size: 0.88rem;
+  color: #2b2d42;
+}
+.rules h3 { color:#ef233c; margin-bottom:6px; font-size:1rem; }
+.rules ul { list-style: none; }
+.rules li { margin: 4px 0; padding-left: 22px; position: relative; }
+.rules li::before { content: "🏁"; position: absolute; left: 0; }
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 14px;
+  font-size: 1.1rem;
+  font-weight: 900;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: transform .1s, box-shadow .1s;
+  text-transform: uppercase;
+}
+.btn:active { transform: translateY(4px); }
+.btn-primary {
+  background: linear-gradient(135deg, #06d6a0, #02a878);
+  color: #fff;
+  box-shadow: 0 6px 0 #024d3a, 0 8px 18px rgba(0,0,0,0.3);
+  border: 3px solid #fff;
+}
+.btn-primary:active { box-shadow: 0 2px 0 #024d3a; }
+.btn-primary:disabled {
+  background: #999;
+  box-shadow: 0 6px 0 #666;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.btn-secondary {
+  background: linear-gradient(135deg, #118ab2, #0a5d7a);
+  color: #fff;
+  box-shadow: 0 6px 0 #053847, 0 8px 18px rgba(0,0,0,0.3);
+  border: 3px solid #fff;
+}
+.btn-secondary:active { box-shadow: 0 2px 0 #053847; }
+
+/* ===== Trek balap (progress bar) ===== */
+.track {
+  background: linear-gradient(180deg, #3a3d5c, #2b2d42);
+  border: 4px solid #fff;
+  border-radius: 18px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 0 #0f1020, 0 8px 16px rgba(0,0,0,0.4);
+}
+.track-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+  color: #ffd60a;
+  font-weight: bold;
+}
+.track-road {
+  position: relative;
+  height: 44px;
+  background: repeating-linear-gradient(
+    90deg,
+    #444 0, #444 30px,
+    #fff 30px, #fff 50px
+  );
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid #1a1b2e;
+}
+.track-road::before {
+  content: "";
+  position: absolute;
+  top: 50%; left: 0; right: 0;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    #ffd60a 0, #ffd60a 18px,
+    transparent 18px, transparent 32px
+  );
+  transform: translateY(-50%);
+}
+.car-token {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(0, -50%);
+  font-size: 1.8rem;
+  transition: left 0.6s cubic-bezier(.34,1.56,.64,1);
+  z-index: 2;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5));
+}
+.finish-flag {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  z-index: 1;
+}
+
+/* ===== Kartu soal ===== */
+.q-card {
+  background: var(--cream);
+  color: #1a1b2e;
+  border: 5px solid #fff;
+  border-radius: 20px;
+  padding: 20px 18px;
+  box-shadow: 0 8px 0 #c9a227, 0 12px 24px rgba(0,0,0,0.4);
+}
+.q-number {
+  display: inline-block;
+  background: #ef233c;
+  color: #fff;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-weight: 900;
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+  border: 2px solid #fff;
+  box-shadow: 0 3px 0 #8b1414;
+}
+.q-type {
+  display: inline-block;
+  background: #118ab2;
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 0.72rem;
+  margin-left: 6px;
+  border: 2px solid #fff;
+}
+.q-text {
+  font-size: clamp(1.05rem, 4vw, 1.3rem);
+  font-weight: bold;
+  line-height: 1.5;
+  margin: 10px 0 16px;
+  color: #1a1b2e;
+}
+
+/* pilihan ganda */
+.options {
+  display: grid;
+  gap: 10px;
+}
+.option {
+  background: #fff;
+  border: 3px solid #2b2d42;
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-size: 1.05rem;
+  font-weight: bold;
+  color: #1a1b2e;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform .1s, background .15s, border-color .15s;
+  text-align: left;
+  font-family: inherit;
+  width: 100%;
+}
+.option:hover:not(:disabled) { background: #fff3d6; transform: translateX(4px); }
+.option:active { transform: scale(0.98); }
+.option .badge {
+  background: #ffd60a;
+  color: #1a1b2e;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900;
+  flex-shrink: 0;
+  border: 2px solid #2b2d42;
+}
+.option.correct { background: #06d6a0; color:#fff; border-color:#024d3a; }
+.option.correct .badge { background:#fff; color:#024d3a; }
+.option.wrong { background: #ef233c; color:#fff; border-color:#8b1414; }
+.option.wrong .badge { background:#fff; color:#8b1414; }
+.option:disabled { cursor: default; }
+
+/* isian */
+.input-wrap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.input-wrap input {
+  flex: 1 1 200px;
+  padding: 12px 14px;
+  border: 3px solid #2b2d42;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-family: inherit;
+  background: #fff;
+  color: #1a1b2e;
+  min-width: 0;
+}
+.input-wrap input:focus {
+  outline: none;
+  border-color: #ef233c;
+  box-shadow: 0 0 0 4px rgba(239,35,60,0.2);
+}
+.input-wrap input:disabled { background:#eee; }
+.unit-label {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background: #2b2d42;
+  color: #ffd60a;
+  border-radius: 12px;
+  font-weight: 900;
+  font-size: 1.05rem;
+}
+
+/* urutan (klik untuk menyusun) */
+.order-list { display: grid; gap: 8px; }
+.order-item {
+  background: #fff;
+  border: 3px solid #2b2d42;
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #1a1b2e;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: inherit;
+  text-align: left;
+  width: 100%;
+  transition: transform .1s;
+}
+.order-item:hover:not(:disabled) { background: #fff3d6; }
+.order-item .ord {
+  background: #ffd60a;
+  color: #1a1b2e;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900;
+  border: 2px solid #2b2d42;
+  flex-shrink: 0;
+}
+.order-item.picked { background: #06d6a0; color:#fff; border-color:#024d3a; }
+.order-item.picked .ord { background:#fff; color:#024d3a; }
+.order-item:disabled { cursor: default; }
+.order-hint {
+  font-size: 0.85rem;
+  color: #2b2d42;
+  background: #fff3d6;
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  border-left: 4px solid #ff9500;
+}
+.order-reset {
+  margin-top: 8px;
+  background: #ff6b35;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+/* feedback */
+.feedback {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: bold;
+  display: none;
+  text-align: center;
+  font-size: 0.95rem;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+}
+.feedback.show { display: block; animation: pop .3s ease; }
+@keyframes pop { 0%{transform:scale(0.8);opacity:0;} 100%{transform:scale(1);opacity:1;} }
+.feedback.correct { background: #06d6a0; color:#fff; }
+.feedback.wrong { background: #ef233c; color:#fff; }
+.feedback .emoji { font-size: 1.6rem; display:block; margin-bottom: 4px; }
+
+.actions { margin-top: 14px; display: grid; gap: 8px; }
+
+/* ===== Layar hasil ===== */
+.result-card {
+  background: var(--cream);
+  color: #1a1b2e;
+  border: 5px solid #fff;
+  border-radius: 20px;
+  padding: 24px 18px;
+  text-align: center;
+  box-shadow: 0 8px 0 #c9a227, 0 12px 24px rgba(0,0,0,0.4);
+}
+.result-trophy { font-size: 4.5rem; animation: bump 1.2s ease-in-out infinite; }
+.result-card h2 { color:#ef233c; font-size: clamp(1.4rem,5vw,2rem); margin: 6px 0; text-shadow: 2px 2px 0 #ffd60a; }
+.result-score {
+  font-size: clamp(2.5rem, 12vw, 4rem);
+  font-weight: 900;
+  color: #06d6a0;
+  text-shadow: 3px 3px 0 #024d3a;
+  margin: 8px 0;
+}
+.result-score small { font-size: 1.2rem; color:#2b2d42; text-shadow:none; }
+.result-msg { font-size: 1rem; margin: 8px 0 14px; color:#2b2d42; font-weight: bold; }
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+.stat-box {
+  background: #fff;
+  border: 3px solid #2b2d42;
+  border-radius: 12px;
+  padding: 8px 4px;
+}
+.stat-box .num { font-size: 1.4rem; font-weight: 900; color:#ef233c; }
+.stat-box .lbl { font-size: 0.72rem; color:#2b2d42; font-weight: bold; }
+.medal { font-size: 3rem; margin: 8px 0; }
+
+/* pesan benar/salah acak */
+@media (max-width: 480px) {
+  .hud-card { padding: 6px 10px; min-width: 64px; }
+  .hud-card .value { font-size: 1.1rem; }
+  .hud-card .label { font-size: 0.55rem; }
+  .screen { padding: 60px 10px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HUD skor kanan atas -->
+<div class="hud">
+  <div class="hud-card q" id="hudQ" style="display:none;">
+    <div class="label">SOAL</div>
+    <div class="value"><span id="hudQNum">0</span>/10</div>
+  </div>
+  <div class="hud-card score" id="hudScore" style="display:none;">
+    <div class="label">SKOR</div>
+    <div class="value"><span id="hudScoreVal">0</span></div>
+  </div>
+</div>
+
+<!-- ===== LAYAR 1: IDENTITAS ===== -->
+<section class="screen active" id="screenIdentity">
+  <div class="title-banner">
+    <h1>🏁 GRAND PRIX MATEMATIKA 🏁</h1>
+    <p>PETUALANGAN SATUAN PANJANG, BERAT &amp; ZAT</p>
+  </div>
+  <div class="mascot">🏎️💨</div>
+  <div class="identity-card">
+    <h2>👑 ISI IDENTITAS PEMBALAP</h2>
+    <div class="field">
+      <label for="nama">Nama Pembalap</label>
+      <input type="text" id="nama" placeholder="Tulis namamu di sini..." autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="kelas">Kelas</label>
+      <select id="kelas">
+        <option value="">-- Pilih Kelas --</option>
+        <option>3A</option><option>3B</option><option>3C</option>
+        <option>3D</option><option>3E</option><option>3F</option>
+      </select>
+    </div>
+    <div class="rules">
+      <h3>📜 ATURAN BALAP</h3>
+      <ul>
+        <li>Ada 10 soal yang harus diselesaikan berurutan.</li>
+        <li>Kamu tidak bisa lanjut ke soal berikutnya sebelum soal ini selesai.</li>
+        <li>Jika jawaban salah, kamu boleh mengulang <b>1 kali</b>.</li>
+        <li>Setiap mengulang, skor berkurang <b>2 poin</b>.</li>
+        <li>Tidak ada bantuan — gunakan otakmu sendiri! 🧠</li>
+        <li>Total nilai maksimal: <b>100</b>.</li>
+      </ul>
+    </div>
+    <button class="btn btn-primary" id="btnMulai" disabled>🚦 MULAI BALAP!</button>
+  </div>
+</section>
+
+<!-- ===== LAYAR 2: KUIS ===== -->
+<section class="screen" id="screenQuiz">
+  <div class="track">
+    <div class="track-header">
+      <span>🏁 START</span>
+      <span id="trackInfo">Posisi: 0 dari 10</span>
+      <span>FINISH 🏁</span>
+    </div>
+    <div class="track-road">
+      <div class="car-token" id="carToken">🏎️</div>
+      <div class="finish-flag">🏁</div>
+    </div>
+  </div>
+
+  <div class="q-card" id="qCard">
+    <!-- diisi oleh JS -->
+  </div>
+</section>
+
+<!-- ===== LAYAR 3: HASIL ===== -->
+<section class="screen" id="screenResult">
+  <div class="result-card" id="resultCard">
+    <!-- diisi oleh JS -->
+  </div>
+</section>
+
+<script>
+/* =========================================================
+   DATA SOAL
+   - tiap soal: 10 poin dasar
+   - tipe: 'mc' (pilihan ganda), 'input' (isian), 'order' (urutan)
+   ========================================================= */
+const QUESTIONS = [
+  {
+    n: 1,
+    type: 'input',
+    unit: 'm',
+    text: 'Ubah <b>450 cm</b> menjadi meter (m).',
+    placeholder: 'Ketik jawaban...',
+    answer: 4.5,
+    accept: ['4.5', '4,5', '4.50'],
+  },
+  {
+    n: 2,
+    type: 'input',
+    unit: 'ml',
+    text: 'Seorang atlet minum <b>1,5 liter</b> air. Berapa <b>ml</b> air yang ia minum?',
+    placeholder: 'Ketik jawaban...',
+    answer: 1500,
+    accept: ['1500', '1.500'],
+  },
+  {
+    n: 3,
+    type: 'input',
+    unit: 'gram',
+    text: 'Berat sebuah buku adalah <b>0,25 kg</b>. Nyatakan berat tersebut dalam <b>gram</b>.',
+    placeholder: 'Ketik jawaban...',
+    answer: 250,
+    accept: ['250'],
+  },
+  {
+    n: 4,
+    type: 'input',
+    unit: 'm',
+    text: 'Tali jemuran panjangnya <b>275 cm</b>. Nyatakan dalam satuan meter menggunakan <b>desimal</b>.',
+    placeholder: 'Ketik jawaban...',
+    answer: 2.75,
+    accept: ['2.75', '2,75'],
+  },
+  {
+    n: 5,
+    type: 'input',
+    unit: 'kg',
+    text: 'Ibu membeli <b>2,5 kg tepung</b> dan <b>500 gram gula</b>. Berapa total berat belanjaan Ibu dalam satuan <b>kg</b>? (Tulis dalam desimal)',
+    placeholder: 'Ketik jawaban...',
+    answer: 3,
+    accept: ['3', '3.0', '3,0'],
+  },
+  {
+    n: 6,
+    type: 'input',
+    unit: 'L',
+    text: 'Botol A berisi <b>0,75 L</b> sirup. Botol B berisi <b>250 ml</b> sirup. Berapa <b>selisih</b> isi kedua botol dalam satuan <b>Liter</b>?',
+    placeholder: 'Ketik jawaban...',
+    answer: 0.5,
+    accept: ['0.5', '0,5', '0.50'],
+  },
+  {
+    n: 7,
+    type: 'input',
+    unit: 'm',
+    text: 'Panjang meja <b>1,2 m</b>. Jika dipotong <b>40 cm</b>, berapa sisa panjang meja dalam satuan <b>meter</b>?',
+    placeholder: 'Ketik jawaban...',
+    answer: 0.8,
+    accept: ['0.8', '0,8', '0.80'],
+  },
+  {
+    n: 8,
+    type: 'mc',
+    text: 'Seekor semut berjalan sejauh <b>2000 mm</b>. Berapa <b>meter</b> jarak yang ditempuh semut tersebut?',
+    options: ['0,2 m', '2 m', '20 m', '200 m'],
+    correctIndex: 1,
+  },
+  {
+    n: 9,
+    type: 'mc',
+    text: 'Dalam sebuah resep, dibutuhkan <b>0,05 kg garam</b>. Jika timbangan hanya memiliki satuan gram, angka berapa yang harus muncul di timbangan?',
+    options: ['5 gram', '50 gram', '500 gram', '0,5 gram'],
+    correctIndex: 1,
+  },
+  {
+    n: 10,
+    type: 'order',
+    text: 'Urutkan dari yang <b>terpendek</b> ke yang <b>terpanjang</b>!',
+    items: ['1,5 m', '120 cm', '0,8 m', '1600 mm'],
+    // 0.8 m = 80 cm (terpendek) -> 120 cm -> 1.5 m = 150 cm -> 1600 mm = 160 cm (terpanjang)
+    correctOrder: [2, 1, 0, 3],
+  },
+];
+
+/* pesan penguatan */
+const PESAN_BENAR = [
+  ['🎉','Hebat! Jawabanmu tepat seperti kilat!'],
+  ['🚗💨','Wussh! Mobilmu melaju kencang!'],
+  ['🏆','Juara! Kamu menguasai trek ini!'],
+  ['⭐','Bintang buatmu! Kerja bagus!'],
+  ['😎','Mantap! Otakmu mesin tercepat!'],
+  ['🔥','Aww! Jawaban benar, gas terus!'],
+];
+const PESAN_SALAH = [
+  ['🤔','Yah, jawabanmu belum tepat. Yuk coba sekali lagi!'],
+  ['⚠️','Aduh, hampir benar nih. Coba periksa lagi!'],
+  ['🚧','Wah, ada rintangan! Coba jawab lagi ya!'],
+  ['💪','Jangan menyerah! Kamu masih punya 1 kesempatan!'],
+];
+const PESAN_GAGAL = [
+  ['🏁','Jawaban akhir: ',' Tetap semangat ya! Ini pembahasan singkatnya.'],
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let state = {
+  index: 0,
+  score: 0,
+  retryUsed: false,        // apakah sudah pakai kesempatan ulang di soal ini
+  attempts: 0,             // jumlah percobaan di soal ini
+  correctCount: 0,
+  retryCount: 0,           // total soal yang diulang (selesai setelah ulang)
+  answers: [],             // log jawaban tiap soal
+  orderPicks: [],          // untuk soal urutan
+  locked: false,           // true saat menunggu feedback (cegah klik ganda)
+};
+
+const MAX_SCORE = 100;
+const POINTS_PER_Q = 10;
+
+/* =========================================================
+   ELEMEN
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const screenIdentity = $('screenIdentity');
+const screenQuiz = $('screenQuiz');
+const screenResult = $('screenResult');
+const qCard = $('qCard');
+const resultCard = $('resultCard');
+const hudScore = $('hudScore');
+const hudQ = $('hudQ');
+const hudScoreVal = $('hudScoreVal');
+const hudQNum = $('hudQNum');
+const carToken = $('carToken');
+const trackInfo = $('trackInfo');
+
+/* =========================================================
+   VALIDASI IDENTITAS
+   ========================================================= */
+const namaInput = $('nama');
+const kelasSelect = $('kelas');
+const btnMulai = $('btnMulai');
+function checkIdentity() {
+  btnMulai.disabled = !(namaInput.value.trim() && kelasSelect.value);
+}
+namaInput.addEventListener('input', checkIdentity);
+kelasSelect.addEventListener('change', checkIdentity);
+
+btnMulai.addEventListener('click', () => {
+  if (btnMulai.disabled) return;
+  startQuiz();
+});
+
+/* =========================================================
+   MULAI KUIS
+   ========================================================= */
+function startQuiz() {
+  screenIdentity.classList.remove('active');
+  screenQuiz.classList.add('active');
+  hudScore.style.display = 'flex';
+  hudQ.style.display = 'flex';
+  updateHUD();
+  renderQuestion();
+}
+
+function updateHUD() {
+  hudScoreVal.textContent = state.score;
+  hudQNum.textContent = state.index + 1;
+}
+
+/* =========================================================
+   RENDER SOAL
+   ========================================================= */
+function renderQuestion() {
+  const q = QUESTIONS[state.index];
+  state.retryUsed = false;
+  state.attempts = 0;
+  state.orderPicks = [];
+  state.locked = false;
+
+  let typeBadge = '';
+  if (q.type === 'mc') typeBadge = '<span class="q-type">PILIHAN GANDA</span>';
+  else if (q.type === 'input') typeBadge = '<span class="q-type">ISIAN SINGKAT</span>';
+  else if (q.type === 'order') typeBadge = '<span class="q-type">URUTKAN</span>';
+
+  let html = `<span class="q-number">SOAL ${q.n}/10</span>${typeBadge}`;
+  html += `<div class="q-text">${q.text}</div>`;
+
+  if (q.type === 'mc') {
+    html += '<div class="options">';
+    q.options.forEach((opt, i) => {
+      const letter = String.fromCharCode(65 + i);
+      html += `<button class="option" data-i="${i}">
+                 <span class="badge">${letter}</span>
+                 <span>${opt}</span>
+               </button>`;
+    });
+    html += '</div>';
+  } else if (q.type === 'input') {
+    html += `<div class="input-wrap">
+               <input type="text" id="answerInput" inputmode="decimal"
+                      placeholder="${q.placeholder||'Ketik jawaban...'}" autocomplete="off">
+               <span class="unit-label">${q.unit}</span>
+             </div>
+             <div class="actions">
+               <button class="btn btn-primary" id="btnSubmit">✅ KIRIM JAWABAN</button>
+             </div>`;
+  } else if (q.type === 'order') {
+    html += `<div class="order-hint">👆 Klik satuan satu per satu sesuai urutan dari yang TERPENDEK ke TERPANJANG.</div>
+             <div class="order-list">`;
+    q.items.forEach((it, i) => {
+      html += `<button class="order-item" data-i="${i}">
+                 <span class="ord">?</span>
+                 <span>${it}</span>
+               </button>`;
+    });
+    html += `</div>
+             <button class="order-reset" id="btnReset">↩️ Ulangi Susunan</button>
+             <div class="actions">
+               <button class="btn btn-primary" id="btnSubmit" disabled>✅ KIRIM JAWABAN</button>
+             </div>`;
+  }
+
+  html += `<div class="feedback" id="feedback"></div>`;
+  qCard.innerHTML = html;
+
+  // pasang event listener sesuai tipe
+  if (q.type === 'mc') {
+    qCard.querySelectorAll('.option').forEach(btn => {
+      btn.addEventListener('click', () => handleMC(parseInt(btn.dataset.i)));
+    });
+  } else if (q.type === 'input') {
+    const inp = $('answerInput');
+    inp.focus();
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleSubmitInput();
+    });
+    $('btnSubmit').addEventListener('click', handleSubmitInput);
+  } else if (q.type === 'order') {
+    qCard.querySelectorAll('.order-item').forEach(btn => {
+      btn.addEventListener('click', () => handleOrderPick(parseInt(btn.dataset.i)));
+    });
+    $('btnReset').addEventListener('click', resetOrder);
+    $('btnSubmit').addEventListener('click', handleSubmitOrder);
+  }
+
+  updateHUD();
+  updateTrack();
+}
+
+/* =========================================================
+   NORMALISASI JAWABAN ISIAN
+   ========================================================= */
+function normalizeInput(s) {
+  if (s == null) return '';
+  return String(s).trim().toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(',', '.')
+    .replace(/^0+(\d)/, '$1')   // buang nol di depan, kecuali 0.xxx
+    .replace(/\.0+$/, '')        // 3.0 -> 3
+    .replace(/(\.\d*?)0+$/, '$1'); // 4.50 -> 4.5
+}
+function checkInputAnswer(raw) {
+  const norm = normalizeInput(raw);
+  if (norm === '' || norm === '.') return false;
+  const q = QUESTIONS[state.index];
+  // cek terhadap accept list
+  for (const a of q.accept) {
+    if (normalizeInput(a) === norm) return true;
+  }
+  // cek numerik
+  const num = parseFloat(norm);
+  if (!isNaN(num) && Math.abs(num - q.answer) < 1e-9) return true;
+  return false;
+}
+
+/* =========================================================
+   PENANGAN JAWAB
+   ========================================================= */
+function handleSubmitInput() {
+  if (state.locked) return;
+  const inp = $('answerInput');
+  const raw = inp.value;
+  if (!raw.trim()) {
+    flashFeedback('wrong', '✏️', 'Isi jawaban dulu yuk!');
+    return;
+  }
+  const ok = checkInputAnswer(raw);
+  inp.disabled = true;
+  $('btnSubmit').disabled = true;
+  finalizeAnswer(ok, raw);
+}
+
+function handleMC(idx) {
+  if (state.locked) return;
+  const q = QUESTIONS[state.index];
+  const buttons = qCard.querySelectorAll('.option');
+  buttons.forEach(b => b.disabled = true);
+  const ok = (idx === q.correctIndex);
+  if (ok) {
+    buttons[idx].classList.add('correct');
+  } else {
+    buttons[idx].classList.add('wrong');
+  }
+  finalizeAnswer(ok, q.options[idx]);
+}
+
+function handleOrderPick(i) {
+  if (state.locked) return;
+  if (state.orderPicks.includes(i)) return;
+  state.orderPicks.push(i);
+  const btn = qCard.querySelector(`.order-item[data-i="${i}"]`);
+  btn.classList.add('picked');
+  btn.querySelector('.ord').textContent = state.orderPicks.length;
+  btn.disabled = true;
+  if (state.orderPicks.length === QUESTIONS[state.index].items.length) {
+    $('btnSubmit').disabled = false;
+  }
+}
+function resetOrder() {
+  if (state.locked) return;
+  state.orderPicks = [];
+  qCard.querySelectorAll('.order-item').forEach(b => {
+    b.classList.remove('picked');
+    b.querySelector('.ord').textContent = '?';
+    b.disabled = false;
+  });
+  $('btnSubmit').disabled = true;
+}
+function handleSubmitOrder() {
+  if (state.locked) return;
+  const q = QUESTIONS[state.index];
+  const ok = state.orderPicks.every((v, i) => v === q.correctOrder[i]);
+  qCard.querySelectorAll('.order-item').forEach(b => b.disabled = true);
+  $('btnSubmit').disabled = true;
+  $('btnReset').disabled = true;
+  const desc = state.orderPicks.map(i => q.items[i]).join(' → ');
+  finalizeAnswer(ok, desc);
+}
+
+/* =========================================================
+   FINALISASI JAWABAN (skor + retry + feedback)
+   ========================================================= */
+function finalizeAnswer(ok, givenAnswer) {
+  state.attempts++;
+  state.locked = true;
+  const q = QUESTIONS[state.index];
+
+  if (ok) {
+    // jawaban benar
+    let earned = POINTS_PER_Q;
+    if (state.retryUsed) {
+      earned = POINTS_PER_Q - 2; // sudah pernah salah di soal ini
+      state.retryCount++;
+    }
+    state.score += earned;
+    state.correctCount++;
+    state.answers.push({
+      n: q.n, status: 'benar', given: givenAnswer,
+      retry: state.retryUsed, earned
+    });
+    const [e, m] = PESAN_BENAR[Math.floor(Math.random()*PESAN_BENAR.length)];
+    flashFeedback('correct', e, `${m}<br><b>+${earned} poin</b>`);
+    setTimeout(nextQuestion, 1600);
+  } else {
+    // jawaban salah
+    if (!state.retryUsed) {
+      // masih ada 1 kesempatan ulang
+      state.retryUsed = true;
+      state.score = Math.max(0, state.score - 2); // denda -2
+      updateHUD();
+      const [e, m] = PESAN_SALAH[Math.floor(Math.random()*PESAN_SALAH.length)];
+      flashFeedback('wrong', e, `${m}<br><b>-2 poin</b> · Kesempatan ulang tersisa 1`);
+      setTimeout(prepareRetry, 1700);
+    } else {
+      // kesempatan habis -> soal selesai dengan skor 0 untuk soal ini, lanjut
+      state.answers.push({
+        n: q.n, status: 'salah', given: givenAnswer,
+        retry: true, earned: 0
+      });
+      const explanation = getExplanation(q);
+      const [e, m1, m2] = PESAN_GAGAL[0];
+      flashFeedback('wrong', e, `${m1}<b>${explanation}</b>${m2}`);
+      setTimeout(nextQuestion, 3200);
+    }
+  }
+  updateHUD();
+}
+
+/* penjelasan singkat untuk soal yang gagal */
+function getExplanation(q) {
+  const map = {
+    1: '450 cm ÷ 100 = 4,5 m.',
+    2: '1,5 L × 1000 = 1500 ml.',
+    3: '0,25 kg × 1000 = 250 gram.',
+    4: '275 cm ÷ 100 = 2,75 m.',
+    5: '500 gram = 0,5 kg, jadi 2,5 + 0,5 = 3 kg.',
+    6: '250 ml = 0,25 L. 0,75 − 0,25 = 0,5 L.',
+    7: '40 cm = 0,4 m. 1,2 − 0,4 = 0,8 m.',
+    8: '2000 mm ÷ 1000 = 2 m.',
+    9: '0,05 kg × 1000 = 50 gram.',
+    10: '0,8 m (80 cm) → 120 cm → 1,5 m (150 cm) → 1600 mm (160 cm).',
+  };
+  return map[q.n] || '';
+}
+
+/* siapkan layar untuk mengulang jawab (soal sama, reset input) */
+function prepareRetry() {
+  const q = QUESTIONS[state.index];
+  state.locked = false;
+  const fb = $('feedback');
+  if (fb) fb.classList.remove('show');
+
+  if (q.type === 'input') {
+    const inp = $('answerInput');
+    inp.disabled = false;
+    inp.value = '';
+    inp.focus();
+    $('btnSubmit').disabled = false;
+  } else if (q.type === 'mc') {
+    // biarkan pilihan yang salah tetap merah, tapi aktifkan kembali opsi lain
+    qCard.querySelectorAll('.option').forEach(b => {
+      if (!b.classList.contains('wrong')) {
+        b.disabled = false;
+      } else {
+        b.disabled = true; // tidak boleh pilih jawaban salah yang sama lagi
+      }
+    });
+  } else if (q.type === 'order') {
+    resetOrder();
+    $('btnReset').disabled = false;
+  }
+}
+
+/* =========================================================
+   LANJUT KE SOAL BERIKUTNYA / SELESAI
+   ========================================================= */
+function nextQuestion() {
+  state.index++;
+  if (state.index >= QUESTIONS.length) {
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+function flashFeedback(type, emoji, msg) {
+  const fb = $('feedback');
+  if (!fb) return;
+  fb.className = 'feedback show ' + type;
+  fb.innerHTML = `<span class="emoji">${emoji}</span>${msg}`;
+}
+
+/* =========================================================
+   TREK BALAP
+   ========================================================= */
+function updateTrack() {
+  const progress = state.index; // 0..10 (soal yang sudah selesai)
+  const pct = (progress / QUESTIONS.length) * 100;
+  // posisi mobil dalam track-road (sisakan ruang di kanan untuk finish flag)
+  const leftPct = Math.min(92, (progress / QUESTIONS.length) * 92);
+  carToken.style.left = `calc(${leftPct}% )`;
+  trackInfo.textContent = `Posisi: ${progress} dari 10`;
+}
+
+/* =========================================================
+   SELESAI
+   ========================================================= */
+function finishQuiz() {
+  screenQuiz.classList.remove('active');
+  screenResult.classList.add('active');
+  hudQ.style.display = 'none';
+
+  const score = state.score;
+  let medal, msg, trophy;
+  if (score >= 90) {
+    medal = '🥇'; trophy = '🏆';
+    msg = `Luar biasa, ${namaInput.value}! Kamu juara balap matematika!`;
+  } else if (score >= 75) {
+    medal = '🥈'; trophy = '🎉';
+    msg = `Hebat, ${namaInput.value}! Hampir jadi juara!`;
+  } else if (score >= 60) {
+    medal = '🥉'; trophy = '💪';
+    msg = `Bagus, ${namaInput.value}! Terus berlatih ya!`;
+  } else {
+    medal = '🏅'; trophy = '🌟';
+    msg = `Tetap semangat, ${namaInput.value}! Coba balapan lagi yuk!`;
+  }
+
+  const salahCount = state.answers.filter(a => a.status === 'salah').length;
+  const benarCount = state.correctCount;
+
+  resultCard.innerHTML = `
+    <div class="result-trophy">${trophy}</div>
+    <h2>${medal} FINISH! ${medal}</h2>
+    <div style="margin:6px 0; font-weight:bold; color:#2b2d42;">
+      ${namaInput.value} — Kelas ${kelasSelect.value}
+    </div>
+    <div class="result-score">${score}<small> / ${MAX_SCORE}</small></div>
+    <div class="result-msg">${msg}</div>
+    <div class="result-stats">
+      <div class="stat-box"><div class="num">${benarCount}</div><div class="lbl">BENAR</div></div>
+      <div class="stat-box"><div class="num">${salahCount}</div><div class="lbl">SALAH</div></div>
+      <div class="stat-box"><div class="num">${state.retryCount}</div><div class="lbl">DIULANG</div></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnUlang">🔄 BALAP LAGI</button>
+      <button class="btn btn-secondary" id="btnRincian">📋 LIHAT RINCIAN</button>
+    </div>
+    <div id="rincianBox" style="display:none; margin-top:14px; text-align:left;"></div>
+  `;
+  $('btnUlang').addEventListener('click', restartQuiz);
+  $('btnRincian').addEventListener('click', toggleRincian);
+}
+
+function toggleRincian() {
+  const box = $('rincianBox');
+  if (box.style.display === 'none') {
+    let html = '<div style="background:#fff; border:3px solid #2b2d42; border-radius:12px; padding:10px;">';
+    html += '<div style="font-weight:900; color:#ef233c; margin-bottom:6px;">📋 RINCIAN JAWABAN</div>';
+    state.answers.forEach(a => {
+      const color = a.status === 'benar' ? '#06d6a0' : '#ef233c';
+      const icon = a.status === 'benar' ? '✅' : '❌';
+      const retryTag = a.retry ? ' <span style="color:#ff6b35;">(diulang)</span>' : '';
+      html += `<div style="padding:6px 0; border-bottom:1px dashed #ccc; color:#1a1b2e;">
+                 ${icon} <b>Soal ${a.n}</b>${retryTag} — +${a.earned} poin<br>
+                 <span style="font-size:0.82rem; color:#555;">Jawabanmu: ${a.given || '(kosong)'}</span>
+               </div>`;
+    });
+    html += '</div>';
+    box.innerHTML = html;
+    box.style.display = 'block';
+    $('btnRincian').textContent = '🙈 SEMBUNYIKAN';
+  } else {
+    box.style.display = 'none';
+    $('btnRincian').textContent = '📋 LIHAT RINCIAN';
+  }
+}
+
+function restartQuiz() {
+  state = {
+    index: 0, score: 0, retryUsed: false, attempts: 0,
+    correctCount: 0, retryCount: 0, answers: [], orderPicks: [],
+    locked: false,
+  };
+  screenResult.classList.remove('active');
+  screenIdentity.classList.add('active');
+  hudScore.style.display = 'none';
+  hudQ.style.display = 'none';
+  namaInput.value = '';
+  kelasSelect.value = '';
+  checkIdentity();
+}
+
+// inisialisasi
+checkIdentity();
+</script>
+</body>
+</html>
